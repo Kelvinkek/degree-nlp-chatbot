@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Reports / documents (not for public repo)
+*.docx
+*.doc
+*.pdf
+
+# Datasets
+*.json
+*.csv
+*.tsv
+*.xlsx
+
+# === Model binaries (too large for GitHub — exceed 100MB limit) ===
+ChatBot-main/ChatBot-model/T5_model/
+ChatBot-main/ChatBot-model/bart_model/
+ChatBot-main/ChatBot-model/bert_model/
+ChatBot-main/ChatBot-model/roberta_model/
+ChatBot-main/ChatBot-model/albert_model/
+
+# Generic catch-all for model weight files
+*.bin
+*.safetensors
+*.h5
+*.ckpt
+*.pt
+*.pth
+
+# Flask runtime artifacts
+ChatBot-main/testing.txt
+
+# Logs
+*.log

@@ -1,0 +1,236 @@
+<link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+<script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
+<script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>Chatbot</title>
+		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
+		<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.5.0/css/all.css" integrity="sha384-B4dIYHKNBt8Bc12p+WXckhzcICo0wtJAoU8YZTY5qE0Id1GSseTk6S+L3BlXeVIU" crossorigin="anonymous">
+		<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+		<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css')}}"/>
+	</head>
+	
+	
+	<body>
+		
+		<div class="container-fluid h-100">
+			<div class="row justify-content-center h-100">	
+				<div class="chat">
+					<div class="model-buttons">
+						<div class="model-button active" value="BERT">BERT</div>
+						<div class="model-button" value="ROBERTA">ROBERTA</div>
+						<div class="model-button" value="ALBERT">ALBERT</div>
+						<div class="model-button" value="BART">BART</div>
+						<div class="model-button" value="T5">T5</div>
+					</div>
+					<div class="card">
+						<div class="card-header msg_head">
+							<div class="d-flex bd-highlight">
+								<div class="img_cont">
+									<!-- <img src="https://i.ibb.co/fSNP7Rz/icons8-chatgpt-512.png" class="rounded-circle user_img"> -->
+									<img src="https://t4.ftcdn.net/jpg/01/91/93/03/240_F_191930303_c1u8vl5OypVoK5LfcKIfSc17hjjOxVVP.jpg" class="rounded-circle user_img">
+									<span class="online_icon"></span>
+								</div>
+								<div class="user_info">
+									<span>Question Answering Chatbot</span>
+									<p>Ask me anything!</p>
+								</div>
+								<!-- Clear Button -->
+								<button id="clearButton" class="clear_btn"><i class="fas fa-pen-square"></i></button>
+							</div>
+						</div>
+						<div id="messageFormeight" class="card-body msg_card_body">	
+						</div>
+						<div class="card-footer">
+							<form id="messageArea" class="input-group">
+								<div class="input-group-prepend">
+									<!-- Clear File button -->
+									<div id="clearFile" class="clearFile_btn"><i class="fas fa-times"></i></div>
+									<!-- Drag and drop area -->
+									<div class="drag-drop-area">
+										<div class="drag-drop-icon">
+											<i class="fas fa-cloud-upload-alt"></i>
+											<p>Upload file</p>
+										</div>
+										<input type="file" id="fileInput" multiple accept=".txt,.pdf,.doc,.docx">
+									</div>
+								</div>
+								<input type="text" id="text" name="msg" placeholder="Type your message..." autocomplete="off" class="form-control type_msg"/>
+								<div class="input-group-append">
+									<button type="submit" id="send" class="input-group-text send_btn"><i class="fas fa-location-arrow"></i></button>
+								</div>
+							</form>
+						</div>
+					</div>
+					
+				</div>
+				
+			</div>
+		</div>
+		
+		<script>
+			$(document).ready(function() {
+				$(".model-button").on("click", function() {
+					// Remove 'active' class from all buttons
+					$(".model-button").removeClass("active");
+					// Add 'active' class to the clicked button
+					$(this).addClass("active");
+					// Call function to handle model selection
+					chooseModel($(this).text()); // Assuming the model name is the text content of the button
+				});
+				// Call chooseModel function for Model 1 by default
+				chooseModel("Model1");
+			});
+
+			// Toggle drag and drop area appearance
+			function toggleDragDropArea(hasFile) {
+				if (hasFile) {
+					var file = $('#fileInput')[0].files[0];
+					$(".drag-drop-icon").html('<i class="fas fa-file"></i><p>' + file.name + '</p>'); // Change to file logo
+					$("#clearFile").show();
+				}
+				else{
+					$(".drag-drop-icon").html('<i class="fas fa-cloud-upload-alt"></i><p>Upload file</p>');
+					$("#fileInput").val("");
+					$("#clearFile").hide();
+				}
+			}
+
+			// // Event listener for file input change
+			$('#fileInput').on('change', function() {
+				toggleDragDropArea(this.files.length > 0);
+			});
+
+
+			document.getElementById('clearButton').addEventListener('click', function() {
+				document.getElementById('messageFormeight').innerHTML = '';
+				$("#text").prop("disabled", true);
+				$("#text").val("");
+				$("#send").html('<i class="fa fa-paper-plane"></i>');
+				$("#send").prop("disabled", false);
+				toggleDragDropArea(false); // Reset drag and drop area
+			});
+
+
+			document.getElementById('clearFile').addEventListener('click', function() {
+				toggleDragDropArea(false); // Reset drag and drop area
+			});
+
+
+			$(document).ready(function() {
+				$("#text").prop("disabled", true);
+				$("#messageArea").on("submit", function(event) {
+
+					event.preventDefault();
+					const date = new Date();
+					const hour = date.getHours();
+					const minute = date.getMinutes();
+					const str_time = hour+":"+minute;
+
+					var rawFile = $('#fileInput')[0].files[0];
+					var rawText = $("#text").val();
+					
+					if(rawFile){
+						toggleDragDropArea(false);
+
+						$("#send").html('<i class="fa fa-stop"></i>');
+						$("#send").prop("disabled", true);
+
+						var fileHtml = '<div class="d-flex justify-content-end mb-4"><div class="msg_cotainer_send"><i class="fas fa-file"></i>' + rawFile.name + '<span class="msg_time_send">'+ str_time + '</span></div><div class="img_cont_msg"><img src="https://i.ibb.co/d5b84Xw/Untitled-design.png" class="rounded-circle user_img_msg"></div></div>';
+						$("#messageFormeight").append(fileHtml);
+						scrollMessageFormeight();
+						$("#fileInput").val("");
+
+						// Show waiting message
+						var waitingHtml = '<div class="d-flex justify-content-start mb-4"><div class="img_cont_msg"><img src="https://t4.ftcdn.net/jpg/01/91/93/03/240_F_191930303_c1u8vl5OypVoK5LfcKIfSc17hjjOxVVP.jpg" class="rounded-circle user_img_msg"></div><div class="msg_cotainer">Typing...<span class="msg_time">' + str_time + '</span></div></div>';
+        				$("#messageFormeight").append(waitingHtml);
+
+						var formData = new FormData();
+						formData.append('file', rawFile);
+
+						$("#text").prop("disabled", false);
+						simulateHumanTyping(function() {
+							$.ajax({
+								data: formData,
+								type: "POST",
+								url: "/upload",
+								contentType: false,
+								processData: false,
+									
+							}).done(function(data){
+
+								// Remove waiting message
+								$("#messageFormeight .msg_cotainer:contains('Typing...')").parent().remove();
+								
+
+								var botHtml = '<div class="d-flex justify-content-start mb-4"><div class="img_cont_msg"><img src="https://t4.ftcdn.net/jpg/01/91/93/03/240_F_191930303_c1u8vl5OypVoK5LfcKIfSc17hjjOxVVP.jpg" class="rounded-circle user_img_msg"></div><div class="msg_cotainer">' + data + '<span class="msg_time">' + str_time + '</span></div></div>';
+								$("#messageFormeight").append($.parseHTML(botHtml));
+								scrollMessageFormeight();
+								$("#send").html('<i class="fa fa-paper-plane"></i>');
+            					$("#send").prop("disabled", false);
+								
+							});
+						});
+					}
+					else if(!rawFile && !rawText){
+						null;
+					}
+					else{
+						$("#send").html('<i class="fa fa-stop"></i>');
+						$("#send").prop("disabled", true);
+						var userHtml = '<div class="d-flex justify-content-end mb-4"><div class="msg_cotainer_send">' + rawText + '<span class="msg_time_send">'+ str_time + '</span></div><div class="img_cont_msg"><img src="https://i.ibb.co/d5b84Xw/Untitled-design.png" class="rounded-circle user_img_msg"></div></div>';
+						$("#text").val("");
+						$("#messageFormeight").append(userHtml);
+						scrollMessageFormeight();
+
+						// Show waiting message
+						var waitingHtml = '<div class="d-flex justify-content-start mb-4"><div class="img_cont_msg"><img src="https://t4.ftcdn.net/jpg/01/91/93/03/240_F_191930303_c1u8vl5OypVoK5LfcKIfSc17hjjOxVVP.jpg" class="rounded-circle user_img_msg"></div><div class="msg_cotainer">Typing...<span class="msg_time">' + str_time + '</span></div></div>';
+        				$("#messageFormeight").append(waitingHtml);
+						scrollMessageFormeight();
+
+						var selectedModel = $(".model-button.active").text();
+
+						simulateHumanTyping(function() {
+							$.ajax({
+								data: {
+									msg: rawText,
+									model: selectedModel,
+								},
+								type: "POST",
+								url: "/get",
+							}).done(function(data) {
+								// Remove waiting message
+								$("#messageFormeight .msg_cotainer:contains('Typing...')").parent().remove();
+
+								var botHtml = '<div class="d-flex justify-content-start mb-4"><div class="img_cont_msg"><img src="https://t4.ftcdn.net/jpg/01/91/93/03/240_F_191930303_c1u8vl5OypVoK5LfcKIfSc17hjjOxVVP.jpg" class="rounded-circle user_img_msg"></div><div class="msg_cotainer">' + data + '<span class="msg_time">' + str_time + '</span></div></div>';
+								$("#messageFormeight").append($.parseHTML(botHtml));
+								scrollMessageFormeight();
+								$("#send").html('<i class="fa fa-paper-plane"></i>');
+            					$("#send").prop("disabled", false);
+							});
+						});
+						event.preventDefault();
+					}
+					
+				});
+				
+			});
+			
+
+			// Function to simulate delay before bot responds
+			function simulateHumanTyping(callback) {
+				var delay = Math.floor(Math.random() * 0); // Random delay between 1 to 4 seconds
+				setTimeout(callback, delay);
+			}
+
+			function scrollMessageFormeight() {
+				var messageFormeight = document.getElementById('messageFormeight');
+				messageFormeight.scrollTop = messageFormeight.scrollHeight;
+			}
+
+		</script>
+        
+    </body>
+</html>

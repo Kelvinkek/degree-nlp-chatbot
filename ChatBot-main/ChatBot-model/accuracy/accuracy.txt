@@ -1,0 +1,9 @@
+Bart_Accuracy: 0.6188822751322751
+
+Roberta_Accuracy: 0.7040343915343915
+
+T5_Accuracy: 0.6755811662726556
+
+Bert_Accuracy: 0.6681793875942812
+
+Albert_Accuracy: 0.6587055330406394
